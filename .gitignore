@@ -1,6 +1,7 @@
 # 代码 + 页面要用的图片视频进版本；截图、文档、运行数据不进
 /*
 !/.gitignore
+!/README.md
 !/万境2D/
 !/布展系统/
 node_modules/
