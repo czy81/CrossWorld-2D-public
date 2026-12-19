@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "pixi.js": "^8.23.0",
+    "tesseract.js": "^7.0.0"
+  }
+}

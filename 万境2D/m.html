@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>万境 · 2D 版</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#04121c}#f{position:fixed;left:0;top:0;border:0;transform-origin:0 0}</style>
+</head><body>
+<!-- 手机用的外壳：游戏装在里面这个框里。手机竖着拿时把框转 90 度，画面一打开就是横的，不用提示、不用点。手机真的横过来了，就不转。 -->
+<iframe id="f" allow="fullscreen; autoplay; camera" allowfullscreen></iframe>
+<script>
+const f = document.getElementById('f');
+function fit() { const w = innerWidth, h = innerHeight, rot = h > w && !document.fullscreenElement;
+  f.style.width = (rot ? h : w) + 'px'; f.style.height = (rot ? w : h) + 'px'; f.style.transform = rot ? `translateX(${w}px) rotate(90deg)` : 'none'; document.body.dataset.rot = rot ? '1' : ''; }
+addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 200)); document.addEventListener('fullscreenchange', fit); fit();
+f.src = 'index.html' + location.search + location.hash;
+</script></body></html>

@@ -1,0 +1,53 @@
+/* 手机：横屏（屏幕矮）时把界面收紧，不挡人物和展品。放在最后加载。竖着拿时由 m.html 把整个画面转成横的。 */
+@media (orientation:landscape) and (max-height:520px){
+  /* 顶上一条：搜索短一些，按钮小一些 */
+  #top{padding:6px 8px;gap:6px}
+  .search{height:32px;width:170px;padding:0 10px;gap:6px}.search input{font-size:12px}.search .ic{font-size:15px}
+  .pills{gap:5px}.pill{height:32px;padding:0 9px;font-size:12px}.pill.ico,.pill.me{width:32px}
+  #btnCoin{display:none}
+  #hallNav{position:absolute;left:0;top:36px}#hallNav button{padding:4px 10px;font-size:11px;background:rgba(6,40,54,.82);backdrop-filter:blur(8px)}#hallNav small{margin-left:4px}       /* 手机顶栏放不下：上一馆 / 下一馆排在馆名正下方 */
+  #where{left:186px;top:6px;height:32px;font-size:11px;padding:3px 6px 3px 10px;gap:6px}.seg button{padding:2px 8px;font-size:11px}
+  #where.noname{background:none!important;border-color:transparent!important;backdrop-filter:none!important;box-shadow:none!important;padding:0!important}#where.noname #whereName{display:none}       /* 顶栏排不下馆名：只留左下角的「[到达] 馆名」，见 main.js 的 fitWhere() */
+  #back{left:8px;top:44px;height:30px;padding:0 12px;font-size:12px}
+  #mini{display:none}
+  #app:not(.wide) #log{display:none}
+  #log{left:8px;bottom:6px;width:210px;max-height:none;padding:5px 10px;font-size:11px;line-height:1.4}
+  #log div:last-child{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}       /* 最多三行、都露全（原来框只有 38 像素高，两行时第一行被切掉；顶上馆名排不下时馆名全靠这条） */
+  #log div:not(:last-child){display:none}
+  #toasts{top:46px}.toast{font-size:12px;padding:6px 12px;white-space:normal;max-width:calc(100vw - 24px);text-align:center}       /* 长提示（英文）换行，不伸出屏幕 */
+
+  /* 场景里的提示牌和展位名牌 */
+  .lab{font-size:11px!important;padding:3px 8px!important}.lab small{margin-left:4px}
+  #labels .lab.globe{font-size:15px!important;padding:4px 14px!important;letter-spacing:2px}.glab .lab.c small{font-size:10px}
+  .lab.door{font-size:11px!important;padding:4px 8px 4px 6px!important;gap:5px}.lab.door i{padding-right:5px}
+  .lab::after{width:5px;height:5px;bottom:-4px}
+
+  /* 展位：产品条贴底、变小；卡片在右边一窄条 */
+  #strip{bottom:5px;padding:4px;gap:5px;max-width:calc(100vw - 330px);border-radius:12px!important}
+  #strip button{flex:0 0 34px;height:34px;padding:2px}#strip .info{padding:0 9px;font-size:11px}
+  #card{right:6px;top:44px;bottom:6px;width:268px;border-radius:12px!important}
+  #card .pic{height:104px;margin:8px 8px 0}#card .x{width:26px;height:26px;font-size:14px;right:6px;top:6px}
+  #card .thumbs{padding:5px 8px 0}#card .thumbs img{width:30px;height:30px}
+  #card .body{padding:7px 10px 8px}#card h2{font-size:15px}#card .co{font-size:11px;margin-bottom:4px}#card .price{font-size:12px;margin-bottom:4px}
+  #card p{font-size:12px;line-height:1.5;margin-bottom:6px}#card table{font-size:11px}#card td{padding:3px 5px}#card td:first-child{width:52px}#card .src{font-size:10px}
+  #card .acts{padding:6px 8px;gap:6px}#card .acts button{height:30px;font-size:13px}
+  #panel{right:6px;top:44px;width:270px;max-height:calc(100vh - 52px);padding:10px 12px;font-size:12px;line-height:1.5}
+  #panel h3{font-size:14px;margin-bottom:5px}#panel .row{padding:4px 0}#panel .row.go{padding:6px}
+  .plq{font-size:13px!important;padding:6px!important}.plq img{width:110px;height:110px}
+
+  /* 形象工坊：面板靠左、收窄；按钮放右下，不压在人物脚下 */
+  .wsL{left:10px;top:10px;transform:none;width:196px;padding:8px 10px 6px}
+  .wsL h1{font-size:22px}.wsL .sub{font-size:11px;margin:0 0 6px}
+  #faces{grid-template-columns:repeat(4,1fr);gap:6px}#faces img{border-width:2px!important}
+  .wsL .note{font-size:10px;margin-top:4px;min-height:0}
+  .wsB{left:auto;right:12px;bottom:10px;text-align:right}
+  #enter{min-width:0;height:40px;padding:0 20px;font-size:14px;letter-spacing:.1em}.wsB .tip{display:none}
+  #wsMe{height:54%;bottom:28.2%}
+
+  /* 全息地球、过场 */
+  .gbox{width:min(520px,94vw);padding:10px 14px;max-height:94vh;overflow:auto}.gbox h3{font-size:16px}.gbox p{margin:2px 0 8px;font-size:11px}
+  .gbox .x{width:26px;height:26px;font-size:14px;right:8px;top:8px}
+  .cities{grid-template-columns:1fr 1fr 1fr;gap:6px}.cities button{padding:7px 9px;grid-template-columns:1fr;border-radius:8px}.cities button b{font-size:14px}.cities button span{font-size:10px}
+  .cities button i{grid-row:auto;grid-column:1;justify-self:start;font-size:10px;padding:1px 7px;margin-top:2px}
+  #cutCap{font-size:20px;bottom:10%}#skip{right:10px;bottom:8px;height:30px;padding:0 12px;font-size:12px}
+}

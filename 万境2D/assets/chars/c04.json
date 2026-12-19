@@ -1,0 +1,31 @@
+{
+ "id": "c04",
+ "height": 640,
+ "fps": 6,
+ "sheets": {
+  "side": {
+   "file": "assets/chars/c04_side.png",
+   "cw": 438,
+   "ch": 644,
+   "n": 4
+  },
+  "front": {
+   "file": "assets/chars/c04_front.png",
+   "cw": 242,
+   "ch": 644,
+   "n": 4
+  },
+  "back": {
+   "file": "assets/chars/c04_back.png",
+   "cw": 247,
+   "ch": 644,
+   "n": 4
+  },
+  "idle": {
+   "file": "assets/chars/c04_idle.png",
+   "cw": 224,
+   "ch": 644,
+   "n": 3
+  }
+ }
+}

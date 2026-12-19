@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>万境后台</title>
+<style>
+body{margin:0;background:#0b1820;color:#eafcff;font-family:"Microsoft YaHei",sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 20px}
+h1{font-size:22px;margin:0 0 4px;color:#9ff3ff}p{color:#a9c4cc;font-size:14px;line-height:1.7;margin:6px 0}
+input{width:100%;box-sizing:border-box;height:48px;padding:0 14px;margin-top:14px;border-radius:10px;border:1px solid #5fe6ff;background:#0f2a36;color:#fff;font-size:15px;outline:0}
+#st{min-height:22px;font-size:14px;margin:10px 0;color:#8dffc8}#st.bad{color:#ffb38a}
+#pv{aspect-ratio:290/163;background:#000;border-radius:10px;border:1px solid #2b6f80;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#6f8b93;font-size:14px}
+#pv video,#pv iframe{width:100%;height:100%;border:0;object-fit:cover}
+.rv{border:1px solid #2b6f80;border-radius:10px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.7}.rv b{color:#9ff3ff}.rv .q{color:#ffd76a}.rv .n{color:#ffb38a}.rv .y{color:#8dffc8}.rv input{height:38px;margin-top:8px;font-size:14px}.rv button{margin-right:8px}
+button{margin-top:12px;height:40px;padding:0 18px;border-radius:10px;border:1px solid #5fe6ff;background:none;color:#eafcff;font-size:14px;cursor:pointer}
+</style></head><body><main>
+<h1>广告大屏 · 所有展馆</h1>
+<p>平时每个馆的大屏放<b>本行业的视频</b>（js/adreel.js）。把视频链接贴进下面的框，<b>贴进去就生效</b>，不用点保存：所有馆的大屏几秒钟内都换成这段视频。</p>
+<input id="u" placeholder="贴视频链接：.mp4 / .webm 的文件链接，或 YouTube 链接" autocomplete="off">
+<div id="st"></div>
+<div id="pv">没有统一视频：各馆大屏在放本行业的视频</div>
+<button id="clr">清掉，各馆改回放本行业的视频</button>
+<p style="margin-top:18px">能用的链接：直接指向视频文件的链接（以 .mp4 或 .webm 结尾）；YouTube 的观看链接。抖音、B 站这类网页链接放不了，要先拿到视频文件。</p>
+<p>视频在大屏上循环播放，默认静音；访客走近大屏时出声，右上角喇叭能关（YouTube 视频只能静音播）。</p>
+<h1 style="margin-top:36px">待人工核对的展位</h1>
+<p>自动核验拿不准的展位在这里。点「通过」马上上线；点「不通过」退回给商家，原因写在框里（不写也行）。</p>
+<div id="rvs"></div>
+</main>
+<script>
+const MK = { true: ['y', '✓'], false: ['n', '✗'], null: ['q', '？'], undefined: ['', '－'] }, esc = s => String(s || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+async function reviews(force) { const j = await (await fetch('/api/admin/reviews')).json(), box = document.querySelector('#rvs'); if (!j.ok) { box.innerHTML = `<p>${esc(j.error)}</p>`; return; }
+  if (!force && [...box.querySelectorAll('input')].some(i => i.value || i === document.activeElement)) return;      // 自动刷新时，管理员正在写不通过的原因就不重绘，免得字被清掉
+  box.innerHTML = j.list.length ? j.list.map(r => `<div class="rv" data-id="${r.id}"><b>${esc(r.name)}</b> · ${esc(r.trade)} · ${r.products} 件产品<br>企业名称：${esc(r.company)}<br>注册号：${esc(r.regNo)}　联系方式：${esc(r.contact)}<br>官网：${r.site ? esc(r.site) : '没有'}<br>${r.checks.map(c => `<span class="${MK[c.ok][0]}">${MK[c.ok][1]}</span> ${esc(c.name)}：${esc(c.text)}`).join('<br>')}<br><input placeholder="不通过的原因（给商家看）"><button data-p="1">通过，上线</button><button data-p="">不通过</button></div>`).join('') : '<p>现在没有要核对的。</p>';
+  box.querySelectorAll('button').forEach(b => b.onclick = async () => { const d = b.closest('.rv'); await fetch('/api/admin/review', { method: 'POST', body: JSON.stringify({ id: d.dataset.id, pass: !!b.dataset.p, reason: d.querySelector('input').value }) }); reviews(true); }); }
+reviews(true); setInterval(() => reviews(), 15000);
+const $ = s => document.querySelector(s), st = $('#st'), pv = $('#pv');
+function kind(u) { const y = u.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/); if (y) return { type: 'youtube', id: y[1] }; if (/^https?:\/\/.+\.(mp4|webm|m4v|mov)(\?.*)?$/i.test(u)) return { type: 'file' }; return null; }
+function show(u) { if (!u) { pv.textContent = '没有统一视频：各馆大屏在放本行业的视频'; return; } const k = kind(u);
+  pv.innerHTML = k.type === 'youtube' ? `<iframe src="https://www.youtube.com/embed/${k.id}?autoplay=1&mute=1&loop=1&playlist=${k.id}&controls=0" allow="autoplay"></iframe>` : `<video src="${u}" autoplay muted loop playsinline></video>`; }
+async function save(u) { const r = await fetch('/api/ad', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ video: u }) }); const j = await r.json(); st.className = j.ok ? '' : 'bad'; st.textContent = j.ok ? (u ? '已生效：展馆大屏正在换成这段视频' : '已清掉：各馆改回放本行业的视频') : j.error; if (j.ok) show(u); }
+let t; $('#u').addEventListener('input', () => { clearTimeout(t); const u = $('#u').value.trim(); if (!u) return; t = setTimeout(() => { if (!kind(u)) { st.className = 'bad'; st.textContent = '这个链接放不了：要 .mp4 / .webm 的文件链接，或 YouTube 链接'; return; } save(u); }, 400); });
+$('#clr').onclick = () => { $('#u').value = ''; save(''); };
+fetch('/api/ad').then(r => r.json()).then(j => { if (j.video) { $('#u').value = j.video; show(j.video); } });
+</script></body></html>

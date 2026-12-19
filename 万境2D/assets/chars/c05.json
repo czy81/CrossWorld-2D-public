@@ -1,0 +1,31 @@
+{
+ "id": "c05",
+ "height": 640,
+ "fps": 6,
+ "sheets": {
+  "side": {
+   "file": "assets/chars/c05_side.png",
+   "cw": 426,
+   "ch": 644,
+   "n": 4
+  },
+  "front": {
+   "file": "assets/chars/c05_front.png",
+   "cw": 253,
+   "ch": 644,
+   "n": 4
+  },
+  "back": {
+   "file": "assets/chars/c05_back.png",
+   "cw": 254,
+   "ch": 644,
+   "n": 4
+  },
+  "idle": {
+   "file": "assets/chars/c05_idle.png",
+   "cw": 242,
+   "ch": 644,
+   "n": 3
+  }
+ }
+}

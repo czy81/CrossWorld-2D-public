@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>万境 · 2D 版</title>
+<script>if (self === top && matchMedia('(pointer:coarse)').matches && !/[?&]noshell/.test(location.search)) location.replace('m.html' + location.search + location.hash);</script>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/holo.css">
+<link rel="stylesheet" href="css/stage.css">
+<link rel="stylesheet" href="css/phone.css">
+<link rel="stylesheet" href="css/lang.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage"><div id="scene"></div><div id="labels"></div><div id="booth" hidden></div></div>
+
+  <header id="top">
+    <div class="search"><span class="ic">⌕</span><input id="q" placeholder="搜索商家或产品" data-tph autocomplete="off"><div id="results" hidden></div></div>
+    <div class="pills">
+      <button class="pill" id="btnCoin" title="万境币" data-ttl>◈ <b id="coin">0</b></button>
+      <button class="pill" id="btnTask"><span data-i18n>任务</span> <b id="taskN">0/3</b></button>
+      <button class="pill" id="btnHalls" hidden data-i18n>展馆导览</button>
+      <button class="pill" id="btnCards"><span data-i18n>名片夹</span> <b id="cardN"></b></button>
+      <button class="pill" id="btnLang" title="语言 · Language">🌐 <b id="langNow">中</b></button>
+      <button class="pill ico" id="btnSound" title="声音" data-ttl>🔊</button>
+      <button class="pill me" id="btnMe" title="换人物" data-ttl><img id="meFace" alt=""></button>
+    </div>
+  </header>
+  <div id="where"><span id="whereName" data-i18n>北京馆 · 主中庭</span><span id="hallNav"></span>
+    <span class="seg" id="timeSeg"><button data-t="day" class="on"><span data-i18n>白天</span></button><button data-t="dusk"><span data-i18n>黄昏</span></button><button data-t="night"><span data-i18n>夜晚</span></button></span></div>
+
+  <button id="back" hidden data-i18n>← 回展馆</button>
+  <div id="log"></div>
+  <canvas id="mini" width="200" height="114"></canvas>
+  <div id="strip" hidden></div>
+  <aside id="card" hidden></aside>
+  <div id="stage3" hidden></div>
+  <div id="full" hidden></div>
+  <div id="panel" hidden></div>
+  <div id="toasts"></div>
+
+  <div id="globe" hidden></div>
+  <div id="cut" hidden></div>
+  <div id="fade"></div>
+
+  <div id="intro">
+    <div class="ws"><img class="wsbg" src="assets/bg/workshop_2k.jpg" alt=""><img id="wsMe" alt=""></div>
+    <div class="wsL">
+      <h1 data-i18n>万境</h1>
+      <p class="sub" data-i18n>形象工坊 · 选一个人物</p>
+      <div id="faces"></div>
+      <p class="note" id="faceNote"></p>
+    </div>
+    <button class="wsChip" id="wsChip"></button>
+    <button class="wsLang" id="wsLang"></button>
+    <div class="wsHint" id="wsHint" hidden data-i18n>第一次来？点上面填名片，商家才能联系到你。<br>拍一张名片就能自动填好。不填也可以直接进。</div>
+    <a class="toM" href="merchant.html" target="_top" data-i18n>我是商家 · 入驻布展 ›</a>
+    <div class="wsB"><button id="enter" data-i18n>进入天穹港</button><p class="tip" data-i18n>点地面走过去 · 点名字走进去 · 拖动看别处 · 滚轮或双指放大</p></div>
+  </div>
+</div>
+<div id="mycard" hidden></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

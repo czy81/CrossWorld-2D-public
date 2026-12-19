@@ -1,0 +1,45 @@
+/* 多语言：按访客的语言换字体（用手机、电脑自带的字体，不另外下载）；原文小字用原文的字体 */
+html:lang(en) body{font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+html:lang(ko) body{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+html:lang(ja) body{font-family:"Yu Gothic UI","Yu Gothic","Hiragino Sans","Hiragino Kaku Gothic ProN",Meiryo,"Noto Sans JP",system-ui,sans-serif}
+[lang^=zh]{font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}
+/* 楷体的地方（门头、过场字幕、工坊标题）：外文换成各自的衬线体 */
+html:lang(en) .sign,html:lang(en) #cutCap{font-family:Georgia,"Times New Roman",serif}
+html:lang(ko) .sign,html:lang(ko) #cutCap{font-family:"Batang","Nanum Myeongjo","AppleMyungjo",serif}
+html:lang(ja) .sign,html:lang(ja) #cutCap{font-family:"Yu Mincho","Hiragino Mincho ProN","MS Mincho",serif}
+html:not(:lang(zh-CN)) #cutCap{letter-spacing:.08em}
+html:not(:lang(zh-CN)) .wsL h1{letter-spacing:.06em;font-family:Georgia,"Times New Roman",serif}
+html:not(:lang(zh-CN)) .sign{letter-spacing:.02em}
+.sign [lang^=zh],#cutCap [lang^=zh]{font-family:"STKaiti","KaiTi",serif}
+
+/* 门牌：访客语言写大字，原文写小字（两行） */
+.lab.door .nm{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;max-width:10em}
+.lab.door .nm b{font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lab.door .nm small.o{font-size:.72em;font-weight:400;opacity:.72;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 展位门头和公司介绍里的原文小字 */
+.sign span em.o{display:inline-block;font-style:normal;font-size:.36em;letter-spacing:.1em;opacity:.8;margin-left:.6em;vertical-align:middle}
+#panel h3 small.o{display:block;font-size:.72em;font-weight:400;opacity:.7;margin-top:2px}
+
+/* 语言按钮：游戏里在右上角，形象工坊在名片小卡片下面 */
+#btnLang b{font-weight:600}
+.wsLang{position:absolute;right:18px;top:84px;padding:6px 14px;border-radius:12px;border:1px solid var(--hd,rgba(95,230,255,.5));background:rgba(6,40,54,.72);color:#eafcff;font:inherit;font-size:13px;cursor:pointer;backdrop-filter:blur(8px)}
+#panel.top{z-index:60!important}
+@media (max-height:520px){.wsLang{right:10px;top:58px;padding:4px 10px;font-size:11px}}       /* 52→58：手机字调大时名片牌变高，别压在一起 */
+@media (orientation:portrait){.wsL{top:126px!important}}       /* 竖屏（平板）：选人物的面板放到「我的名片」「语言」两个按钮下面，不盖住它们 */
+
+/* 产品页：「机器翻译 · 看原文」 */
+.s3tr{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:3}
+.trc{display:inline-block;padding:4px 12px;border-radius:20px;border:1px solid rgba(110,225,245,.65);background:rgba(110,225,245,.12);color:#9eeefa;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+.trc:hover{background:rgba(110,225,245,.25)}
+.trc.off{cursor:default;color:#c9d6db;border-color:rgba(200,214,219,.45);background:none}
+#full .fh .trc{margin-left:auto;margin-right:4px}#full .fh .trc~.fx{margin-left:0}
+.s3price .cv{font-size:.8em;font-weight:400;opacity:.85;margin-left:4px}
+.cvn{display:block;opacity:.6;font-size:11px;margin:-4px 0 8px}
+@media (max-height:520px){.s3tr{top:6px}.trc{font-size:10px;padding:2px 8px}}
+
+/* 韩文按词断行（不在一个词中间断开） */
+html:lang(ko) body{word-break:keep-all;overflow-wrap:anywhere}
+/* 外文的馆名比中文长：手机上放不下就省略，不盖住右上角的按钮 */
+@media (max-height:520px){html:not(:lang(zh-CN)) #whereName{display:inline-block;max-width:min(240px,calc(100vw - 600px));min-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}}
+/* 搜索结果：外文名字长，手机上下拉框放宽一些 */
+@media (max-height:520px){html:not(:lang(zh-CN)) #results{width:max(100%,320px)}}

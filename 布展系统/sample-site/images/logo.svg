@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <rect x="6" y="6" width="108" height="108" rx="10" fill="#a8341f"/>
+  <rect x="14" y="14" width="92" height="92" rx="6" fill="none" stroke="#f6e7cf" stroke-width="3"/>
+  <text x="60" y="56" text-anchor="middle" font-family="STKaiti,KaiTi,Kaiti SC,serif" font-size="34" fill="#f6e7cf">听岚</text>
+  <text x="60" y="94" text-anchor="middle" font-family="STKaiti,KaiTi,Kaiti SC,serif" font-size="26" fill="#f6e7cf" letter-spacing="6">茶器</text>
+</svg>

@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>起飞 · 视频 B</title>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 56.25vw; max-height: 100vh; margin: auto; }
+  #ui { position: fixed; left: 10px; top: 10px; z-index: 2; font: 14px sans-serif; color: #fff; }
+  button { font-size: 15px; padding: 6px 14px; margin-right: 6px; }
+</style>
+<div id="ui"><button id="play">播放</button><button id="rec">录成视频</button><span id="msg">加载中…</span></div>
+<canvas id="cv" width="1920" height="1080"></canvas>
+<script type="module">
+  // 视频 B 的试播和录制页：?t=秒 只画那一帧（截图核对用）
+  import { T_TAKEOFF, takeoff, engineSound } from '../js/takeoff.js';
+  const load = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  const cv = document.getElementById('cv'), g = cv.getContext('2d'), msg = document.getElementById('msg');
+  const [pad, station, ship] = await Promise.all(['../assets/cut/pad2c_4k.jpg', '../assets/cut/station_4k.jpg', '../assets/chars/ship_ship.png'].map(load));
+  const fleet = []; for (const name of ['fleet', 'fleet2']) { try { const m = await (await fetch(`../assets/chars/${name}.json`)).json(), sh = m.sheets[name], im = await load('../' + sh.file); for (let i = 0; i < sh.n; i++) fleet.push({ im, sx: i * sh.cw, cw: sh.cw, ch: sh.ch }); } catch { } }
+  const draw = takeoff(g, { pad, station, ship, fleet });
+  const qt = new URLSearchParams(location.search).get('t');
+  window.frameAt = t => draw(t, cv.width, cv.height);
+  if (qt !== null) { document.getElementById('ui').hidden = true; frameAt(+qt); window.__ready = true; }
+  else { frameAt(0.8); msg.textContent = `${pad ? '' : '平台图没加载 '}${station ? '' : '全貌图没加载 '}共 ${T_TAKEOFF} 秒`; window.__ready = true; }
+
+  const run = async (record) => {
+    const ac = new AudioContext(), dest = ac.createMediaStreamDestination(), out = ac.createGain(); out.connect(dest); if (!record) out.connect(ac.destination);
+    const snd = engineSound(ac, out); let mr = null, chunks = [], type = '';
+    if (record) { const st = cv.captureStream(30); st.addTrack(dest.stream.getAudioTracks()[0]);
+      type = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(x => MediaRecorder.isTypeSupported(x));
+      mr = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: 16e6 }); mr.ondataavailable = e => e.data.size && chunks.push(e.data); mr.start(250); }
+    const t0 = performance.now();
+    await new Promise(done => { const f = () => { const t = (performance.now() - t0) / 1000; if (t > T_TAKEOFF + 0.2) return done(); snd.set(frameAt(Math.min(t, T_TAKEOFF)), 1 - Math.max(0, (t - T_TAKEOFF + 0.7) / 0.7)); requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    snd.stop();
+    if (mr) { await new Promise(ok => { mr.onstop = ok; mr.stop(); }); const blob = new Blob(chunks, { type }), ext = type.includes('mp4') ? 'mp4' : 'webm';
+      // 先交给本机临时接收器（4499），没开就走浏览器下载
+      let sent = false; try { sent = (await fetch(`http://localhost:4499/takeoff_B.${ext}`, { method: 'POST', body: blob })).ok; } catch { }
+      if (!sent) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `takeoff_B.${ext}`; document.body.appendChild(a); a.click(); a.remove(); }
+      msg.textContent = `已录好 ${ext} ${(blob.size / 1e6).toFixed(1)} MB`; window.__recorded = ext + ' ' + blob.size; }
+    setTimeout(() => ac.close(), 500);
+  };
+  document.getElementById('play').onclick = () => run(false);
+  document.getElementById('rec').onclick = () => { msg.textContent = '录制中…'; run(true); };
+</script>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>行业馆主页 · 选图</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b0f17; color: #e8eef7; font: 15px/1.5 "Microsoft YaHei", system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: #0b0f17ee; backdrop-filter: blur(8px); padding: 10px 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid #223; }
+  header b { font-size: 17px; }
+  .tab { padding: 6px 16px; border-radius: 99px; border: 1px solid #36506e; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .tab.on { background: #2b7cff; border-color: #2b7cff; }
+  #cnt { margin-left: auto; color: #9fb4cc; }
+  main { padding: 8px 16px 60px; max-width: 1800px; margin: auto; }
+  section { padding: 14px 0 6px; border-bottom: 1px solid #1a2333; }
+  h2 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+  h2 small { color: #8aa0ba; font-weight: 400; margin-left: 8px; }
+  h2 .ok { color: #5fe0a0; }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 700px) { .row { grid-template-columns: 1fr; } }
+  .c { position: relative; border-radius: 10px; overflow: hidden; border: 3px solid transparent; background: #141b28; cursor: pointer; aspect-ratio: 16/9; }
+  .c img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .c.on { border-color: #5fe0a0; }
+  .c .tg { position: absolute; left: 8px; top: 8px; background: #000a; padding: 2px 10px; border-radius: 99px; font-size: 13px; }
+  .c.on .tg { background: #5fe0a0; color: #04230f; font-weight: 600; }
+  .c .zm { position: absolute; right: 8px; top: 8px; background: #000a; color: #fff; border: 0; border-radius: 99px; padding: 2px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .c .miss { position: absolute; inset: 0; display: grid; place-items: center; color: #6c7f97; }
+  #big { position: fixed; inset: 0; background: #000e; z-index: 9; display: grid; place-items: center; }
+  #big[hidden] { display: none; }
+  #big img { max-width: 100vw; max-height: 100vh; }
+</style></head>
+<body>
+<header><b>行业馆主页 · 选图</b><button class="tab" data-c="K">首尔</button><button class="tab" data-c="C">北京</button><span id="cnt"></span></header>
+<main id="m"></main>
+<div id="big" hidden><img alt=""></div>
+<script>
+const TRADES = ['文化艺术与工艺美术','消费电子','美妆个护','食品饮料','服装时尚','家居家具','汽车出行','新能源','生物医药与健康','农业科技','工业装备','建材家装','珠宝奢侈品','母婴','运动户外','文旅','教育','金融科技','企业软件与 AI','游戏动漫'];
+const DIR = { A: 'A 宫殿式', B: 'B 街巷式', C: 'C 现代式' };
+let city = location.hash === '#C' ? 'C' : 'K', picks = {};
+const $ = s => document.querySelector(s);
+async function load() { picks = (await (await fetch('/api/hallpick')).json()).picks; draw(); }
+function draw() {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.c === city));
+  const n = c => TRADES.filter((_, i) => picks[c + String(i + 1).padStart(2, '0')]).length;
+  $('#cnt').textContent = '点图就是选它，自动存。已选：首尔 ' + n('K') + '/20，北京 ' + n('C') + '/20';
+  $('#m').innerHTML = TRADES.map((t, i) => { const k = city + String(i + 1).padStart(2, '0');
+    return '<section><h2>' + (i + 1) + '. ' + t + (picks[k] ? '<small class="ok">已选 ' + picks[k] + '</small>' : '<small>还没选</small>') + '</h2><div class="row">' + ['A', 'B', 'C'].map(v =>
+      '<div class="c' + (picks[k] === v ? ' on' : '') + '" data-k="' + k + '" data-v="' + v + '"><div class="miss">这张还没出来</div><img loading="lazy" src="assets/halls/' + k + v + '.jpg" onerror="this.remove()" onload="this.previousElementSibling.remove()"><span class="tg">' + DIR[v] + '</span><button class="zm">放大</button></div>').join('') + '</div></section>'; }).join('');
+}
+document.addEventListener('click', async e => {
+  const tab = e.target.closest('.tab'); if (tab) { city = tab.dataset.c; location.hash = city; draw(); scrollTo(0, 0); return; }
+  if (e.target.closest('#big')) { $('#big').hidden = true; return; }
+  const c = e.target.closest('.c'); if (!c) return;
+  if (e.target.closest('.zm')) { const im = c.querySelector('img'); if (im) { $('#big img').src = im.src; $('#big').hidden = false; } return; }
+  const k = c.dataset.k, v = picks[k] === c.dataset.v ? '' : c.dataset.v, y = scrollY;
+  picks = (await (await fetch('/api/hallpick', { method: 'POST', body: JSON.stringify({ k, v }) })).json()).picks; draw(); scrollTo(0, y);
+});
+load();
+</script>
+</body></html>

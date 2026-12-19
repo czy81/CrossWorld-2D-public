@@ -1,0 +1,190 @@
+:root{--ink:#16202a;--glass:rgba(18,24,32,.72);--line:rgba(255,255,255,.14);--gold:#ffd76a;--teal:#1fb6b0;--red:#b5382a;--txt:#f4efe6;--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#0d0906;color:var(--txt);font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#app{position:fixed;inset:0;display:block}
+#stage{position:absolute;inset:0;overflow:hidden}
+#scene{position:absolute;inset:0}
+#scene canvas{display:block;width:100%;height:100%}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lab{pointer-events:auto;cursor:pointer;position:absolute;transform:translate(-50%,-100%);padding:5px 12px;border-radius:16px;font-size:13px;white-space:nowrap;background:rgba(15,92,99,.88);border:1px solid rgba(255,255,255,.25);box-shadow:0 4px 14px rgba(0,0,0,.35);transition:opacity .2s,transform .2s;opacity:.86}
+.lab.exit{background:rgba(22,32,42,.82)}.lab.empty{background:rgba(181,56,42,.86)}.lab.ad{background:rgba(120,84,20,.86)}
+.lab small{opacity:.8;margin-left:6px}
+.lab.hot{opacity:1;transform:translate(-50%,-100%) scale(1.08);border-color:var(--gold)}
+.lab::after{content:"";position:absolute;left:50%;bottom:-6px;width:8px;height:8px;border-radius:50%;background:var(--gold);transform:translateX(-50%);box-shadow:0 0 0 0 rgba(255,215,106,.7);animation:pulse 1.8s infinite}
+@keyframes pulse{to{box-shadow:0 0 0 12px rgba(255,215,106,0)}}
+
+#top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:10px;padding:12px 14px;pointer-events:none}
+#top>*{pointer-events:auto}
+.search{position:relative;display:flex;align-items:center;gap:8px;height:42px;width:min(360px,46vw);padding:0 14px;border-radius:21px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px)}
+.search .ic{font-size:20px;opacity:.75}
+.search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--txt);font:inherit;font-size:14px}
+.search input::placeholder{color:rgba(244,239,230,.55)}
+#results{position:absolute;left:0;right:0;top:48px;max-height:50vh;overflow:auto;border-radius:14px;background:rgba(18,24,32,.94);border:1px solid var(--line)}
+#results button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 14px;text-align:left;font-size:14px}
+#results button:hover{background:rgba(255,255,255,.08)}
+#results img{width:34px;height:34px;object-fit:contain;background:#f4efe6;border-radius:6px}
+#results small{opacity:.6;margin-left:auto}
+.pills{display:flex;gap:8px;align-items:center}
+.pill{height:42px;padding:0 14px;border-radius:21px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);font-size:14px;white-space:nowrap}
+.pill b{color:var(--gold);font-weight:600}.pill.ico{width:42px;padding:0;font-size:17px}.pill.off{opacity:.55}
+.pill.me{width:42px;padding:0;overflow:hidden;border:2px solid var(--gold)}.pill.me img{width:100%;height:100%;object-fit:cover;display:block}
+#where{position:absolute;left:14px;top:64px;display:flex;gap:10px;align-items:center;font-size:13px;padding:6px 8px 6px 14px;border-radius:18px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px)}
+.seg{display:inline-flex;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.08)}
+.seg button{padding:4px 11px;font-size:12px}.seg button.on{background:var(--gold);color:#2a1d05;font-weight:600}
+
+#log{position:absolute;left:14px;bottom:calc(14px + var(--safe-b));width:300px;max-height:120px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;padding:10px 14px;border-radius:14px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);font-size:13px;line-height:1.5}
+#log:empty{display:none}#log i{font-style:normal;color:var(--gold)}#log u{cursor:pointer;margin-left:8px}
+#mini{position:absolute;right:14px;bottom:calc(14px + var(--safe-b));width:200px;height:114px;border-radius:12px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px)}
+#toasts{position:absolute;left:50%;top:118px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;z-index:40}
+.toast{padding:9px 18px;border-radius:20px;background:rgba(18,24,32,.9);border:1px solid var(--line);font-size:14px;animation:tin .25s;pointer-events:auto;white-space:nowrap}
+.toast u{margin-left:10px;color:var(--gold);cursor:pointer}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+
+/* 展位正面 */
+#booth{position:absolute;inset:0;background:#1a120a}
+.pane{position:absolute;inset:0;overflow:auto hidden;scrollbar-width:none}
+.pane::-webkit-scrollbar{display:none}
+.boothBox{position:relative;transform-origin:0 0}
+.boothBox>img.sk{position:absolute;left:0;top:0;width:1792px;height:1024px;display:block;user-select:none;-webkit-user-drag:none}
+.sign{position:absolute;left:60px;top:55px;width:1675px;height:95px;display:flex;align-items:center;justify-content:center;gap:22px;font-family:"STKaiti","KaiTi","STSong","SimSun",serif;font-size:58px;letter-spacing:.12em;cursor:pointer}
+.sign img{height:62px}.sign .seal{display:inline-flex;align-items:center;justify-content:center;width:66px;height:66px;border-radius:8px;color:#fff;font-size:27px;line-height:1.05;letter-spacing:0;writing-mode:vertical-rl;font-weight:400;padding:4px}.sign small{font-size:24px;letter-spacing:.3em;opacity:.8;margin-left:18px}
+.moon{position:absolute;left:747px;top:312px;width:296px;height:296px;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 30px rgba(60,30,0,.45)}
+.moon img{width:100%;height:100%;object-fit:cover;display:block}
+.moon i{position:absolute;right:50px;bottom:26px;font:normal 11px "Microsoft YaHei";color:#fff;background:rgba(0,0,0,.45);padding:1px 6px;border-radius:8px}
+.prod{position:absolute;cursor:pointer;transform-origin:50% 100%;transition:transform .15s,filter .15s;filter:drop-shadow(0 3px 3px rgba(40,20,0,.45))}
+.prod:hover,.prod.on{transform:scale(1.14);filter:drop-shadow(0 4px 6px rgba(40,20,0,.5)) drop-shadow(0 0 10px rgba(255,215,106,.9));z-index:5}
+.prod.shelf{filter:drop-shadow(0 2px 2px rgba(40,20,0,.5)) brightness(.93)}
+.prod.plaque{border:3px solid #6b4423;background:#f4efe6;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.shadow{position:absolute;height:8px;border-radius:50%;background:radial-gradient(closest-side,rgba(40,20,0,.5),rgba(40,20,0,0));pointer-events:none}
+.plq{position:absolute;transform:translate(-50%,-100%);z-index:9;pointer-events:none;background:#fffaf0;color:#2a1d10;border-radius:10px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.45);text-align:center;font-size:20px;white-space:nowrap}
+.plq img{display:block;height:180px;margin:0 auto 6px}
+.plq small{display:block;font-size:14px;color:#8a6a40}
+.meSpr{position:absolute;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(40,20,0,.5))}
+#back{position:absolute;left:14px;top:64px;height:38px;padding:0 16px;border-radius:19px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);font-size:14px;z-index:6}
+#strip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--safe-b));max-width:min(900px,calc(100vw - 700px));display:flex;gap:8px;padding:8px;border-radius:16px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);overflow-x:auto;scrollbar-width:none}
+#strip button{flex:0 0 54px;height:54px;border-radius:10px;background:#f4efe6;padding:4px;border:2px solid transparent}
+#strip button.on{border-color:var(--gold)}#strip img{width:100%;height:100%;object-fit:contain}
+#strip .info{flex:0 0 auto;width:auto;padding:0 14px;background:rgba(255,255,255,.1);color:var(--txt);font-size:13px}
+
+/* 产品卡片 */
+#card{position:absolute;right:14px;top:64px;bottom:calc(14px + var(--safe-b));width:380px;border-radius:18px;background:#fbf7ef;color:#23303a;box-shadow:0 14px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden;z-index:20;animation:cin .22s}
+@keyframes cin{from{opacity:0;transform:translateX(24px)}}
+#card .x{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:18px;z-index:2}
+#card .pic{position:relative;flex:0 0 auto;background:#fff;height:300px;cursor:zoom-in}
+#card .pic img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s}
+#card .pic.zoom{cursor:zoom-out;overflow:hidden}#card .pic.zoom img{transform:scale(2.2)}
+#card .pic i{position:absolute;left:10px;bottom:8px;font:normal 11px "Microsoft YaHei";color:#fff;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:9px}
+#card .thumbs{display:flex;gap:6px;padding:8px 14px 0}
+#card .thumbs img{width:48px;height:48px;object-fit:cover;border-radius:6px;border:2px solid transparent;cursor:pointer;background:#fff}#card .thumbs img.on{border-color:var(--red)}
+#card .body{flex:1;overflow:auto;padding:12px 16px 14px}
+#card h2{margin:0 0 2px;font-size:20px}#card .co{font-size:13px;color:#8a6a40;margin-bottom:8px}
+#card .price{font-size:15px;color:var(--red);margin-bottom:8px}#card .price small{color:#8a949b;margin-left:6px}
+#card p{margin:0 0 10px;font-size:14px;line-height:1.7}
+#card table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px}
+#card td{padding:6px 8px;border-bottom:1px solid #e8dfcc}#card td:first-child{color:#8a6a40;width:74px}
+#card .src{font-size:12px;color:#8a949b}
+#card .acts{flex:0 0 auto;display:flex;gap:10px;padding:10px 16px calc(12px + var(--safe-b));border-top:1px solid #e8dfcc;background:#fbf7ef}
+#card .acts button{flex:1;height:42px;border-radius:21px;font-size:15px}
+#card .acts .p{background:#0f5c63;color:#fff}#card .acts .s{border:2px solid #0f5c63;color:#0f5c63}
+
+#panel{position:absolute;right:14px;top:64px;width:340px;max-height:70vh;overflow:auto;border-radius:16px;background:rgba(18,24,32,.95);border:1px solid var(--line);padding:14px 16px;z-index:30;font-size:14px;line-height:1.7}
+#panel h3{margin:0 0 8px;font-size:16px;color:var(--gold)}#panel .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+#panel .done{color:#7fd6a0}#panel small{opacity:.65}#panel label{display:flex;gap:8px;align-items:center;margin:8px 0}
+#panel .faces{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#panel .faces img{width:100%;border-radius:50%;border:2px solid transparent;cursor:pointer}#panel .faces img.on{border-color:var(--gold)}
+
+/* 形象工坊 */
+#intro{position:absolute;inset:0;z-index:50;overflow:hidden;background:#1a120a}
+.ws{position:absolute;left:50%;top:50%;width:max(100vw,177.78vh);aspect-ratio:16/9;transform:translate(-50%,-50%)}
+.ws .wsbg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#wsMe{position:absolute;left:50.2%;bottom:28.2%;height:58%;transform:translateX(-50%);transform-origin:50% 100%;filter:drop-shadow(0 10px 14px rgba(40,20,0,.45));animation:breathe 3.6s ease-in-out infinite}
+#wsMe.faceOnly{height:22%;bottom:52%;border-radius:50%;border:5px solid var(--gold);animation:none}
+@keyframes breathe{50%{transform:translateX(-50%) scaleY(1.012)}}
+.wsL{position:absolute;left:4vw;top:50%;transform:translateY(-50%);width:330px;padding:20px 20px 14px;border-radius:22px;background:rgba(18,24,32,.62);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(14px);text-align:center}
+.wsL h1{margin:0;font-size:40px;letter-spacing:.3em;color:var(--gold);font-family:"STKaiti","KaiTi",serif;font-weight:400}
+.wsL .sub{margin:2px 0 14px;font-size:14px;opacity:.9}
+#faces{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#faces img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;border:3px solid transparent;cursor:pointer;opacity:.8;transition:.15s}
+#faces img.on{border-color:var(--gold);opacity:1;box-shadow:0 0 16px rgba(255,215,106,.6)}
+.wsL .note{min-height:16px;font-size:12px;opacity:.75;margin:10px 0 0}
+.wsB{position:absolute;left:0;right:0;bottom:calc(26px + var(--safe-b));text-align:center}
+#enter{min-width:240px;height:54px;padding:0 30px;border-radius:27px;background:var(--gold);color:#2a1d05;font-size:18px;font-weight:700;letter-spacing:.2em;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.wsB .tip{font-size:12px;margin:10px 0 0;color:#fff;text-shadow:0 1px 4px #000}
+
+/* 全息地球、过场、淡入淡出 */
+#globe{position:absolute;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:rgba(6,16,28,.55);backdrop-filter:blur(4px)}
+.gbox{position:relative;width:min(560px,92vw);padding:22px;border-radius:22px;background:rgba(10,28,44,.9);border:1px solid rgba(143,216,255,.5);box-shadow:0 0 40px rgba(80,180,255,.35)}
+.gbox h3{margin:0;font-size:22px;color:#8fd8ff}.gbox p{margin:4px 0 14px;font-size:13px;opacity:.8}
+.gbox .x{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);font-size:18px}
+.cities{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cities button{display:grid;grid-template-columns:1fr auto;gap:2px 8px;text-align:left;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);opacity:.55}
+.cities button b{font-size:18px}.cities button span{grid-column:1;font-size:12px;opacity:.8}.cities button i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:12px;padding:3px 10px;border-radius:12px;background:rgba(255,255,255,.12)}
+.cities button.open{opacity:1;border-color:var(--gold);background:rgba(255,215,106,.14);box-shadow:0 0 18px rgba(255,215,106,.35)}.cities button.open i{background:var(--gold);color:#2a1d05;font-weight:700}
+#cut{position:absolute;inset:0;z-index:60;background:#000;overflow:hidden}
+#cut canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cutCap{position:absolute;left:0;right:0;bottom:12%;text-align:center;font-family:"STKaiti","KaiTi",serif;font-size:34px;letter-spacing:.3em;color:#fff;text-shadow:0 2px 14px #000;opacity:0;transition:opacity .5s;pointer-events:none}
+#cutCap.on{opacity:1}
+/* 出发视频左上角的牌子：盖住「AI生成」水印（位置由 flight.js 的 videoBrand 按视频裁切算） */
+.vbrand{position:absolute;z-index:2;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:.35em;white-space:nowrap;pointer-events:none;
+  border-radius:.6em;background:rgba(6,22,34,.42);border:1px solid rgba(150,235,255,.35);box-shadow:0 0 18px rgba(60,200,255,.18),inset 0 0 12px rgba(120,230,255,.12);
+  -webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);color:#eafcff;font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Segoe UI",sans-serif;text-shadow:0 0 10px rgba(90,220,255,.6)}
+.vbrand b{font-weight:700;letter-spacing:.12em}.vbrand i{font-style:normal;opacity:.7}.vbrand span{font-weight:600;letter-spacing:.04em}
+#cut figure{position:absolute;inset:0;margin:0;opacity:0;transition:opacity .9s}
+#cut figure.on{opacity:1}
+#cut img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.02)}
+#cut figure.on img{animation:kb 4.6s linear forwards}
+@keyframes kb{to{transform:scale(1.14) translateY(-1.5%)}}
+#cut figcaption{position:absolute;left:0;right:0;bottom:12%;text-align:center;font-family:"STKaiti","KaiTi",serif;font-size:34px;letter-spacing:.3em;color:#fff;text-shadow:0 2px 14px #000}
+#skip{position:absolute;right:18px;bottom:calc(18px + var(--safe-b));height:40px;padding:0 18px;border-radius:20px;background:rgba(18,24,32,.7);border:1px solid var(--line);font-size:14px}
+#fade{position:absolute;inset:0;z-index:70;background:#0d0906;opacity:0;pointer-events:none;transition:opacity .25s}
+#fade.on{opacity:1}
+.lab.go{background:rgba(120,84,20,.9)}.lab.globe{background:rgba(20,80,130,.9)}.lab.workshop{background:rgba(22,32,42,.82)}
+
+/* 手机竖屏：上面是画面，下面是卡片 */
+@media (orientation:portrait){
+  #stage{bottom:auto;height:60%}
+  #app.wide #stage{height:100%}
+  #top{padding:8px}.search{width:auto;flex:1;height:38px}.pill{height:38px;padding:0 10px;font-size:13px}.pill.ico,.pill.me{width:38px}
+  #btnTask,#btnCoin{display:none}
+  #where{left:8px;top:52px;font-size:12px}#back{left:8px;top:52px}
+  #mini{display:none}
+  #log{left:8px;right:8px;width:auto;top:calc(60% + 8px);bottom:auto;max-height:none}
+  #app.wide #log{top:auto;bottom:calc(8px + var(--safe-b));max-height:76px}
+  #strip{left:8px;right:8px;transform:none;max-width:none;top:calc(60% + 8px);bottom:auto}
+  #strip button{flex:0 0 48px;height:48px}
+  #card{left:0;right:0;top:calc(60% + 72px);bottom:0;width:auto;border-radius:16px 16px 0 0;animation:none}
+  #card .pic{height:150px}#card .x{background:rgba(0,0,0,.35)}
+  #panel{left:8px;right:8px;width:auto;top:52px}
+  .wsL{left:8px;right:8px;top:8px;transform:none;width:auto;padding:10px 12px}.wsL h1{font-size:26px;display:inline}.wsL .sub{display:inline;margin-left:8px}
+  #faces{grid-template-columns:repeat(8,1fr);gap:6px;margin-top:8px}#faces img{border-radius:10px;border-width:2px}
+  #wsMe{height:52%;bottom:34%}
+  #cut figcaption,#cutCap{font-size:24px}
+  .lab{font-size:12px;padding:4px 9px}
+  #toasts{top:96px}.toast{font-size:13px;white-space:normal;text-align:center}
+}
+
+/* 效果图展位 */
+.boothBox.photo{overflow:hidden;background:#06141c;border-radius:6px}
+.boothBox.photo .phbg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(28px) brightness(.45)}
+.boothBox>img.sk.ph{position:absolute;display:block;user-select:none;-webkit-user-drag:none;box-shadow:0 0 40px rgba(0,0,0,.6)}
+.sign.mini{left:50%;transform:translateX(-50%);top:118px;width:auto;white-space:nowrap;height:auto;justify-content:flex-start;gap:12px;font-size:30px;letter-spacing:.06em;padding:8px 18px;border-radius:12px;background:rgba(6,32,52,.72);border:1px solid rgba(95,230,255,.6);font-family:inherit}
+.sign.mini img{height:40px}.sign.mini .seal{font-size:20px;padding:4px 8px;border-radius:6px}
+.prod.pin{border-radius:50%;object-fit:cover;background:#f6feff;border:3px solid #5fe6ff;box-shadow:0 0 0 4px rgba(95,230,255,.28),0 0 16px rgba(95,230,255,.9);transform-origin:50% 50%;animation:pinPulse 2.2s ease-in-out infinite}
+@keyframes pinPulse{50%{box-shadow:0 0 0 9px rgba(95,230,255,.12),0 0 22px rgba(95,230,255,1)}}
+
+/* 到达画面的首都名：全息激光打字（当地语言在上、英文在下） */
+.holoT{position:absolute;left:0;right:0;bottom:13%;text-align:center;pointer-events:none;color:#e9feff;font-family:"Malgun Gothic","Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Segoe UI",sans-serif;opacity:0;transition:opacity .25s;z-index:2}
+.holoT.on{opacity:1;animation:hflick 2.8s infinite}
+.holoT::before{content:'';position:absolute;left:50%;top:50%;width:min(70vw,980px);height:170%;transform:translate(-50%,-52%);background:radial-gradient(closest-side,rgba(2,14,24,.62),rgba(2,14,24,.35) 55%,rgba(2,14,24,0));pointer-events:none;z-index:-1}
+.holoT::after{content:'';position:absolute;left:20%;right:20%;top:-8%;bottom:-8%;background:repeating-linear-gradient(0deg,rgba(120,240,255,0) 0 3px,rgba(120,240,255,.10) 3px 4px);pointer-events:none}
+.holoT .hl1{font-size:clamp(40px,6.6vw,104px);font-weight:700;letter-spacing:.16em;line-height:1.1;min-height:1.1em}
+.holoT .hl2{font-size:clamp(15px,2.1vw,32px);font-weight:700;text-shadow:0 0 4px #bffbff,0 0 12px #39d6ff;letter-spacing:.55em;line-height:1.4;margin-top:.25em;text-transform:uppercase;min-height:1.4em;padding-left:.55em}
+.holoT .cx{letter-spacing:0}      /* 阿拉伯文、天城文、泰文：字要连着，不加字距 */
+.holoT .hc{display:inline-block;text-shadow:0 0 4px #bffbff,0 0 12px #39d6ff,0 0 30px rgba(40,190,255,.75);animation:hin .42s ease-out both}
+.holoT .hlaser{display:inline-block;width:.07em;height:.95em;margin-left:.08em;vertical-align:-.08em;background:#f4ffff;box-shadow:0 0 8px #8ff,0 0 22px #2cf,0 0 44px rgba(40,200,255,.8);animation:hblink .35s steps(2) infinite}
+.holoT .hbeam{display:block;height:2px;width:0;margin:.5em auto 0;background:linear-gradient(90deg,transparent,#9ff 30%,#fff 50%,#9ff 70%,transparent);box-shadow:0 0 14px #3cf,0 0 30px rgba(40,200,255,.6);animation:hbeam .9s .1s ease-out forwards}
+@keyframes hin{0%{opacity:0;transform:scaleY(.08) translateY(.15em);filter:blur(5px) brightness(3)}35%{opacity:1;transform:scaleY(1.18);filter:blur(0) brightness(2)}50%{opacity:.35}65%{opacity:1}100%{opacity:.96;transform:none;filter:none}}
+@keyframes hblink{50%{opacity:.15}}
+@keyframes hbeam{to{width:min(62vw,880px)}}
+@keyframes hflick{0%,100%{opacity:1}47%{opacity:1}48%{opacity:.72}49%{opacity:1}83%{opacity:.9}}

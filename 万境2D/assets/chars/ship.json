@@ -1,0 +1,13 @@
+{
+ "id": "ship",
+ "height": 420,
+ "fps": 6,
+ "sheets": {
+  "ship": {
+   "file": "assets/chars/ship_ship.png",
+   "cw": 1771,
+   "ch": 424,
+   "n": 1
+  }
+ }
+}

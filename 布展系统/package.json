@@ -1,0 +1,12 @@
+{
+  "name": "wanjing-booth-builder",
+  "private": true,
+  "description": "万境 · 商家贴官网链接自动布展（样板：北京主中庭茶具展位）",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "puppeteer-core": "^25.18.1"
+  }
+}

@@ -1,0 +1,13 @@
+{
+ "id": "fleet2",
+ "height": 300,
+ "fps": 6,
+ "sheets": {
+  "fleet2": {
+   "file": "assets/chars/fleet2_fleet2.png",
+   "cw": 664,
+   "ch": 304,
+   "n": 4
+  }
+ }
+}

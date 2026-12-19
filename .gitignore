@@ -1,0 +1,21 @@
+# 代码 + 页面要用的图片视频进版本；截图、文档、运行数据不进
+/*
+!/.gitignore
+!/万境2D/
+!/布展系统/
+node_modules/
+/万境2D/data/
+/万境2D/shots/
+/万境2D/tools/testcards/
+/万境2D/tools/_prompts*.json
+*.mp4
+*.webm
+*.png
+*.jpg
+*.webp
+/布展系统/cache/
+/布展系统/shots/
+# 页面要用的图片、视频也进版本
+!/万境2D/assets/**
+!/布展系统/sample-site/images/**
+.env*

@@ -1,0 +1,57 @@
+// 自查：各处入口会不会把人送错城市、行业、分馆。要先开着万境2D（4400）。用固定测试账号「去向自查」，跑完用 clean_test.js 清掉。
+// ①商家页「进展位看」直接进自己选中的展位（首尔的展位不会去北京；草稿也能自己预览；中间不先亮出展馆）；②网址带城市、行业、第几馆能直接落在那个馆，乱填的不出错；
+// ③直达一个不存在的展位留在原地；④展位里的返回按钮写的是「回展馆」，点了回到原来那个馆；⑤展馆导览里的商家入口带着所在的城市和行业；
+// ⑥在馆里点空位去商家页，带着城市、行业、馆、位子；⑧已有展位的商家点空位直接挪过去；⑦搜索到别的城市的商家，落在它所在的馆。
+const path = require('path'), fs = require('fs');
+const puppeteer = require(path.join(__dirname, '..', '..', '布展系统', 'node_modules', 'puppeteer-core'));
+const root = path.join(__dirname, '..'), wait = ms => new Promise(r => setTimeout(r, ms)), dir = path.join(root, 'shots', '去向自查'); fs.mkdirSync(dir, { recursive: true });
+const api = async (p, body, token) => (await fetch('http://localhost:4400' + p, { method: body === undefined ? 'GET' : 'POST', headers: token ? { 'X-Merchant': token } : {}, body: body === undefined ? undefined : JSON.stringify(body) })).json();
+(async () => {
+  const out = {}, errs = [], bad = [], want = (name, ok, got) => { out[name] = got; if (!ok) bad.push(name); };
+  const k = 'where-check@example.com', token = (await api('/api/register', { company: '去向自查化妆品有限公司', display: '去向自查', city: '首尔', trade: '美妆个护', contact: k, code: (await api('/api/register/code', { contact: k })).demoCode })).token;
+  let me = await api('/api/me', undefined, token); const id = me.booths.length ? me.booths[0].id : (await api('/api/booth/new', {}, token)).id; me = await api('/api/me', undefined, token); const place = me.booths.find(b => b.id === id).place;
+  const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', protocolTimeout: 120000, args: ['--autoplay-policy=no-user-gesture-required'] });
+  const game = async (url, w = 1440, h = 810) => { const g = await br.newPage(); g.on('pageerror', e => errs.push(e.message)); await g.setViewport({ width: w, height: h }); await g.goto(url, { waitUntil: 'load' }); await g.waitForFunction('window.__game && window.__game.me && !window.__game.S.busy', { timeout: 40000 }); await wait(1200); return g; };
+  const where = g => g.evaluate(() => ({ name: document.querySelector('#whereName').textContent, city: window.__game.S.city, trade: window.__game.WORLD[window.__game.S.city][window.__game.S.trade].trade, hall: window.__game.S.hall, scene: window.__game.S.scene }));
+  // ① 商家页「进展馆看」
+  const pg = await br.newPage(); pg.on('pageerror', e => errs.push('merchant: ' + e.message)); await pg.setViewport({ width: 1440, height: 810 }); await pg.evaluateOnNewDocument(t => { localStorage.wjMerchant = t; }, token);
+  await pg.goto('http://localhost:4400/merchant.html?b=' + id, { waitUntil: 'load' }); await pg.waitForFunction('window.__m && window.__m.B', { timeout: 30000 }); await wait(800);
+  const href = await pg.$eval('#go', e => e.href), placeTxt = await pg.$eval('#placeTxt', e => e.textContent); await pg.close();
+  // ① 「进展位看」：直接进自己选中的展位（草稿也能自己预览），中间不先亮出展馆；骨架是自己选的那张；返回回到自己那个馆；别人打开同一个链接进不去草稿
+  const mine = (await api('/api/mybooth?id=' + id, undefined, token)).booth; mine.skeleton = 'assets/skeletons/L4.jpg'; await api('/api/booth', { booth: mine }, token);
+  const watch = () => { window.__flash = 0; setInterval(() => { const G = window.__game; if (G && G.S.started && G.S.scene === 'atrium' && G.S.view !== 'booth' && !document.querySelector('#jumpCover') && document.querySelector('#intro').hidden) window.__flash++; }, 40); };
+  let g = await br.newPage(); g.on('pageerror', e => errs.push(e.message)); await g.setViewport({ width: 1440, height: 810 }); await g.evaluateOnNewDocument(t => { localStorage.wjMerchant = t; }, token); await g.evaluateOnNewDocument(watch);
+  await g.goto(href, { waitUntil: 'load' }); await g.waitForFunction('window.__game && window.__game.S.view === "booth" && !document.querySelector("#jumpCover")', { timeout: 40000 }).catch(() => {}); await wait(1500);
+  const in1 = await g.evaluate(() => ({ view: window.__game.S.view, sk: (document.querySelector('#booth .pane:not([hidden]) img.sk') || {}).src?.split('/').pop(), sign: document.querySelector('#booth .pane:not([hidden]) .sign')?.textContent.trim().slice(0, 20), back: !document.querySelector('#back').hidden, cover: !!document.querySelector('#jumpCover'), hallShownFrames: window.__flash }));
+  let w = await where(g); want('①进展位看', href.includes('booth=' + id) && in1.view === 'booth' && in1.sk === 'L4.jpg' && in1.back && !in1.cover && in1.hallShownFrames === 0 && w.city === place.city && w.trade === place.trade && w.hall === place.hall, { 商家页写的: placeTxt, 链接: decodeURIComponent(href), ...in1 }); await g.screenshot({ path: path.join(dir, '1_进展位看直接进自己的展位.jpg'), type: 'jpeg', quality: 86 });
+  await g.click('#back'); await wait(1500); w = await where(g); const v1 = await g.evaluate(() => window.__game.S.view); want('①返回回到自己的馆', v1 !== 'booth' && w.city === place.city && w.trade === place.trade && w.hall === place.hall, w.name);
+  const other = await br.createBrowserContext(), g0 = await other.newPage(); await g0.setViewport({ width: 1440, height: 810 }); await g0.goto(href, { waitUntil: 'load' }); await g0.waitForFunction('window.__game && window.__game.me && !window.__game.S.busy && !document.querySelector("#jumpCover")', { timeout: 40000 }); await wait(1500);      // 另开一个没登录的浏览器身份
+  const o = await g0.evaluate(() => window.__game.S.view), w0 = await where(g0); want('①别人进不去草稿', o !== 'booth' && w0.city === place.city && w0.trade === place.trade, o + ' ' + w0.name); await g0.close();
+  // ④ 进一个示例展位再返回（借北京主馆的示例商家）；③ 直达不存在的展位
+  const before = await where(g); const r3 = await g.evaluate(async () => { const r = await window.__game.goBooth('m_no_such_booth'); return r; }); await wait(600); const after3 = await where(g); want('③不存在的展位留在原地', r3 === false && after3.name === before.name, { 之前: before.name, 之后: after3.name }); await g.close();
+  g = await game('http://localhost:4400/?skip&city=' + encodeURIComponent('北京') + '&trade=' + encodeURIComponent('文化艺术与工艺美术') + '&hall=0'); await g.evaluate(async () => { await window.__game.goBooth('tea'); }); await wait(3500);
+  const backTxt = await g.$eval('#back', e => e.hidden ? '' : e.textContent); await g.click('#back'); await wait(1500); const w4 = await where(g); want('④返回按钮', backTxt.includes('回展馆') && w4.city === '北京' && w4.trade === '文化艺术与工艺美术' && w4.hall === 0, { 按钮: backTxt, 回到: w4.name });
+  // ⑦ 在北京搜首尔的商家（没有上线的就跳过）；⑤ 导览里的商家入口
+  const live = (await api('/api/booths')).map(b => b.id), W = (await api('/api/world')).cities, seoulLive = []; for (const t of W['首尔']) t.halls.forEach((h, hi) => h.forEach(x => { if (x && x.live && x.id) seoulLive.push([x.id, t.trade, hi]); }));
+  if (seoulLive.length) { const [bid, tr, hi] = seoulLive[0]; await g.evaluate(async id => { await window.__game.goBooth(id); }, bid); await wait(3500); const w7 = await g.evaluate(() => ({ city: window.__game.S.city, trade: window.__game.WORLD[window.__game.S.city][window.__game.S.trade].trade, hall: window.__game.S.hall })); want('⑦跨城市直达', w7.city === '首尔' && w7.trade === tr && w7.hall === hi, w7); } else out['⑦跨城市直达'] = '首尔没有上线的展位，没测';
+  await g.close();
+  // ② 网址直接落在某个馆；乱填的不出错
+  for (const [tag, q, exp] of [['首尔汽车', { city: '首尔', trade: '汽车出行', hall: 0 }, ['首尔', '汽车出行', 0]], ['北京教育', { city: '北京', trade: '教育' }, ['北京', '教育', 0]], ['馆号太大', { city: '首尔', trade: '美妆个护', hall: 99 }, ['首尔', '美妆个护', null]], ['行业乱填', { city: '首尔', trade: '没有这个行业' }, ['首尔', '民俗特色产品', 0]]]) {
+    g = await game('http://localhost:4400/?skip&' + new URLSearchParams(q)); w = await where(g); want('②网址_' + tag, w.city === exp[0] && w.trade === exp[1] && (exp[2] === null || w.hall === exp[2]) && w.scene === 'atrium', w.name);
+    if (tag === '首尔汽车') { await g.click('#btnHalls'); await wait(900); const mh = await g.$eval('.gdm', e => decodeURIComponent(e.getAttribute('href'))); want('⑤导览里的商家入口', mh.includes('city=首尔') && mh.includes('trade=汽车出行'), mh); await g.keyboard.press('Escape');
+      await g.reload({ waitUntil: 'load' }); await g.waitForFunction('window.__game && window.__game.me && !window.__game.S.busy', { timeout: 40000 }); await wait(1200); await g.click('#labels .lab.door.empty'); await wait(700); const eh = await g.$eval('.toMa', e => decodeURIComponent(e.getAttribute('href'))); want('⑥点空位去商家页', /city=首尔/.test(eh) && /trade=汽车出行/.test(eh) && /hall=0/.test(eh) && /slot=\d/.test(eh), eh); }
+    await g.close(); }
+  g = await game('http://localhost:4400/?skip&city=' + encodeURIComponent('没有这座城')); w = await where(g); want('②网址_城市乱填', w.scene !== 'atrium' || w.city === '北京', w.scene + ' ' + w.name); await g.close();
+  // ⑧ 已有展位的商家点空位「订这个位子」：直接挪过去，不用再点一次；能挪回；位子被占时打开换位置的面板
+  { const mp = async q => { const p = await br.newPage(); p.on('pageerror', e => errs.push('merchant: ' + e.message)); await p.setViewport({ width: 1440, height: 810 }); await p.evaluateOnNewDocument(t => { localStorage.wjMerchant = t; }, token); await p.goto('http://localhost:4400/merchant.html?' + new URLSearchParams(q), { waitUntil: 'load' }); await p.waitForFunction('window.__m && window.__m.B', { timeout: 30000 }); await wait(1500); return p; };
+    const st = p => p.evaluate(() => ({ place: window.__m.B.place, txt: document.querySelector('#placeTxt').textContent, msg: document.querySelector('#msg').textContent, picker: !document.querySelector('#place').hidden }));
+    const tgt = { city: '首尔', trade: '汽车出行', hall: 0, slot: 3 }; let p = await mp(tgt), a = await st(p); const saved = (await api('/api/mybooth?id=' + id, undefined, token)).booth.place;
+    want('⑧点空位直接挪过去', a.place.city === '首尔' && a.place.trade === '汽车出行' && a.place.slot === 3 && saved.trade === '汽车出行' && saved.slot === 3 && !a.picker && a.msg.includes('已经挪到'), { 位置: a.txt, 提示: a.msg }); await p.screenshot({ path: path.join(dir, '8_点空位直接挪过去.jpg'), type: 'jpeg', quality: 86 });
+    await p.click('#mvBack'); await wait(1200); const b2 = await st(p); want('⑧挪回原来的位子', b2.place.trade === place.trade && b2.place.slot === place.slot && b2.place.hall === place.hall, b2.txt + ' ｜ ' + b2.msg); await p.close();
+    const k2 = 'where-check2@example.com', t2 = (await api('/api/register', { company: '去向自查二号有限公司', display: '去向自查二', city: '首尔', trade: '汽车出行', contact: k2, code: (await api('/api/register/code', { contact: k2 })).demoCode })).token, m2 = await api('/api/me', undefined, t2), id2 = m2.booths.length ? m2.booths[0].id : (await api('/api/booth/new', {}, t2)).id, pl2 = (await api('/api/me', undefined, t2)).booths.find(b => b.id === id2).place;
+    p = await mp(pl2); const c = await st(p); want('⑧位子被占时不挪', c.place.trade === place.trade && c.place.slot === place.slot && c.picker && c.msg.includes('订不了'), { 位置: c.txt, 提示: c.msg }); await p.close(); }
+  // 手机横屏再看一次 ①
+  g = await br.newPage(); g.on('pageerror', e => errs.push(e.message)); await g.setViewport({ width: 812, height: 375 }); await g.evaluateOnNewDocument(t => { localStorage.wjMerchant = t; }, token); await g.goto(href, { waitUntil: 'load' }); await g.waitForFunction('window.__game && window.__game.S.view === "booth" && !document.querySelector("#jumpCover")', { timeout: 40000 }).catch(() => {}); await wait(1500);
+  want('①手机横屏', await g.evaluate(() => window.__game.S.view === 'booth'), await g.evaluate(() => window.__game.S.view)); await g.screenshot({ path: path.join(dir, '1_手机横屏.jpg'), type: 'jpeg', quality: 84 }); await g.close();
+  console.log(JSON.stringify({ out, bad, errs }, null, 1)); await br.close(); process.exit(0);
+})().catch(e => { console.log('FAILED', e.message, e.cause && e.cause.message); process.exit(1); });

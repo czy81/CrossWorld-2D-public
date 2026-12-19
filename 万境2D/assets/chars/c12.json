@@ -1,0 +1,31 @@
+{
+ "id": "c12",
+ "height": 640,
+ "fps": 6,
+ "sheets": {
+  "side": {
+   "file": "assets/chars/c12_side.png",
+   "cw": 412,
+   "ch": 644,
+   "n": 4
+  },
+  "front": {
+   "file": "assets/chars/c12_front.png",
+   "cw": 241,
+   "ch": 644,
+   "n": 4
+  },
+  "back": {
+   "file": "assets/chars/c12_back.png",
+   "cw": 256,
+   "ch": 644,
+   "n": 4
+  },
+  "idle": {
+   "file": "assets/chars/c12_idle.png",
+   "cw": 256,
+   "ch": 644,
+   "n": 3
+  }
+ }
+}
